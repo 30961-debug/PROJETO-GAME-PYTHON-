@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameBot - Seu Expert em Games</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #ff6b35; font-size: 2.5em; margin-bottom: 10px; }
+        .chat-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .mensagem {
+            margin: 15px 0;
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .usuario {
+            background: #ff6b35;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        .bot {
+            background: #2196f3;
+            color: white;
+            margin-right: auto;
+        }
+        .input-container { display: flex; gap: 10px; }
+        #perguntaInput {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+        #enviarBtn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .loading { display: none; text-align: center; color: #4fc3f7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 GameBot</h1>
+            <p>Seu expert em games e consoles!</p>
+        </div>
+
+        <div class="chat-container" id="chat">
+            <div class="mensagem bot">
+                E aí, gamer! 👾 Qual sua pergunta sobre games?
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="perguntaInput" placeholder="Digite sua pergunta sobre games..." 
+                   onkeypress="if(event.key=='Enter') enviarPergunta()">
+            <button id="enviarBtn" onclick="enviarPergunta()">🎯 Enviar</button>
+        </div>
+        
+        <div class="loading" id="loading">GameBot está pensando...</div>
+    </div>
+
+    <script>
+        async function enviarPergunta() {
+            const input = document.getElementById('perguntaInput');
+            const pergunta = input.value.trim();
+            
+            if (!pergunta) return;
+
+            // Adiciona pergunta do usuário
+            adicionarMensagem(pergunta, 'usuario');
+            input.value = '';
+            
+            // Mostra loading
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const response = await fetch('/perguntar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pergunta: pergunta })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+                adicionarMensagem(data.resposta, 'bot');
+                
+            } catch (error) {
+                console.error('Erro:', error);
+                adicionarMensagem('❌ Erro de conexão! Verifique o servidor.', 'bot');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function adicionarMensagem(texto, tipo) {
+            const chat = document.getElementById('chat');
+            const mensagemDiv = document.createElement('div');
+            mensagemDiv.className = `mensagem ${tipo}`;
+            mensagemDiv.textContent = texto;
+            chat.appendChild(mensagemDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
